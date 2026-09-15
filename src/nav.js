@@ -73,7 +73,7 @@ export function initNav() {
     if (!targetEl) return;
 
     const headerOffset = getStickyHeaderOffset();
-    const buffer = 24;
+    const buffer = 50;
     const targetY =
       window.scrollY +
       targetEl.getBoundingClientRect().top -
@@ -190,7 +190,9 @@ export function initNav() {
     }
   }
 
-  const fieldsWrapper = document.querySelector(".elementor-form-fields-wrapper");
+  const fieldsWrapper = document.querySelector(
+    ".elementor-form-fields-wrapper",
+  );
   if (fieldsWrapper) {
     new MutationObserver(handleStepMutation).observe(fieldsWrapper, {
       attributes: true,
