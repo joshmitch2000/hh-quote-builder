@@ -41,6 +41,28 @@ export function initNav() {
     return 3;
   }
 
+  function getStickyHeaderOffset() {
+    // On desktop (>= 769px), #header_menu_section > .elementor-container is
+    // position: absolute, causing #header_menu_section.offsetHeight to collapse
+    // to 0. Query the inner container directly to read the true header height
+    // on all screen sizes.
+    const container = document.querySelector(
+      "#header_menu_section > .elementor-container",
+    );
+    if (container) {
+      const rect = container.getBoundingClientRect();
+      if (rect.height > 0) return rect.height;
+      if (container.offsetHeight > 0) return container.offsetHeight;
+    }
+    const stickyHeader =
+      document.getElementById("header_menu_section") ||
+      document.querySelector(".elementor-sticky--active, .elementor-sticky");
+    if (stickyHeader && stickyHeader.offsetHeight > 0) {
+      return stickyHeader.offsetHeight;
+    }
+    return 80;
+  }
+
   function scrollToActiveStep() {
     const step = getActiveStepNumber();
     const targetEl =
@@ -50,11 +72,8 @@ export function initNav() {
 
     if (!targetEl) return;
 
-    const stickyHeader =
-      document.getElementById("header_menu_section") ||
-      document.querySelector(".elementor-sticky--active, .elementor-sticky");
-    const headerOffset = stickyHeader ? stickyHeader.offsetHeight : 0;
-    const buffer = 16;
+    const headerOffset = getStickyHeaderOffset();
+    const buffer = 24;
     const targetY =
       window.scrollY +
       targetEl.getBoundingClientRect().top -
