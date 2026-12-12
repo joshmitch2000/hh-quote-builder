@@ -2,7 +2,7 @@
 
 > Owner key: 🤖 Claude · 👤 Josh · 👨‍🎤 Brother (client)
 > Status: ⬜ todo · 🟨 in progress · ✅ done · ⛔ blocked (on a question)
-> Last updated: 2026-12-12
+> Last updated: 2026-12-12 · v2.0.0 on staging
 
 ---
 
@@ -62,26 +62,26 @@
 
 ### Phase A: Setup & safety
 - ✅ 👤 Staging is a fresh copy of live
-- 🟨 🤖 Work on branch `v2`. CI builds `release-v2`. Staging WP Pusher → `release-v2`. `main`/`release` stay frozen so the **old live site is never touched**
-- ⬜ 👤 Optional: add secret `WP_PUSHER_WEBHOOK_URL_STAGING` (staging → WP Pusher → plugin → Push-to-Deploy URL) for auto deploys. Until then I trigger updates through MCP
-- ⬜ 🤖 Add `BASE_URL` to Playwright, defaulting to staging
+- ✅ 🤖 Work on branch `v2`. CI builds `release-v2`. Staging WP Pusher → `release-v2`. `main`/`release` stay frozen so the **old live site is never touched**
+- ⬜ 👤 Add GitHub secret `WP_PUSHER_WEBHOOK_URL_STAGING` (staging → WP Pusher → plugin → Push-to-Deploy URL) for auto deploys. Until then I trigger updates through MCP
+- ✅ 🤖 Add `BASE_URL` to Playwright, defaulting to staging
 
 ### Phase B: Code cleanup + refactor (branch `v2`)
-- ⬜ 🤖 Q6–Q8 tidy (CI, release contents, docs)
-- ⬜ 🤖 Data via `wp_add_inline_script` (Q3)
-- ⬜ 🤖 `[hh_quote_builder]` shortcode + PHP templates for steps 1–2 (Q2)
-- ⬜ 🤖 Simplify store for style-only filtering (Q5, P1, P7)
-- ⬜ 🤖 Replace `nav.js` with Alpine steps (Q1). Fix B2, B3
-- ⬜ 🤖 Rewrite E2E for the new flow and run it on staging
+- ✅ 🤖 Q6–Q8 tidy (CI, release contents, docs → `AGENTS.md` + this file)
+- ✅ 🤖 Data via `wp_add_inline_script` (Q3)
+- ✅ 🤖 `[hh_quote_builder]` shortcode + PHP templates for steps 1–2 (Q2)
+- ✅ 🤖 Simplify store for style-only filtering (Q5, P1, P7)
+- ✅ 🤖 Replace `nav.js` with Alpine steps (Q1). Fix B2, B3
+- 🟨 🤖 E2E rewritten for the new flow. Not run yet (say the word)
 
 ### Phase C: Staging content changes (via MCP; writes need your approval in Novamira)
-- ⬜ 🤖 Draft the 2 full-day acoustic packages (P3)
-- ⬜ 🤖 Rename style "Acoustic/strings only" → "Acoustic/strings" (ACF choice label; slug unchanged)
-- ⬜ 🤖 Elementor: single-step form, remove coordination + terms, add small print (P4, P5, B1)
-- ⬜ 🤖 Elementor: swap filters/cards for `[hh_quote_builder]`, add-ons note → accordion, remove coordination section
-- ⬜ 🤖 Restyle to prototype in widget Custom CSS (P6), using Elementor global colours
-- ⬜ 🤖 Update `client.mjml` / `customer.mjml` + rebuild HTML (B4)
-- ⬜ 🤖 Paste compiled email HTML into the form email actions
+- ✅ 🤖 Draft the 2 full-day acoustic packages (P3)
+- ✅ 🤖 Rename style "Acoustic/strings only" → "Acoustic/strings" (ACF choice label; slug unchanged)
+- ✅ 🤖 Elementor: single-step form, remove coordination + terms, add small print (P4, P5, B1)
+- ✅ 🤖 Elementor: swap filters/cards for `[hh_quote_builder]`, add-ons note → accordion, remove coordination section
+- ✅ 🤖 Restyle to prototype in widget Custom CSS (P6), using Elementor global colours
+- ✅ 🤖 Update `client.mjml` / `customer.mjml` + rebuild HTML (B4)
+- ✅ 🤖 Wedding planning row removed from the client email action
 - ⬜ 👤 Fix FluentSMTP error
 - ⬜ 🤖 Test-submit → your inbox (Novamira holds emails, so release them in AI Activity). Check both emails + redirect
 
@@ -97,6 +97,7 @@
 - ℹ️ Keep: ManageWP Worker (you use it), Simple Custom CSS & JS (site CSS/JS lives there)
 - ⬜ 🤖 Delete unused themes (Ipsum; keep TT5 as fallback)
 - ⬜ 🤖 LiteSpeed: add `bundle.js` + `alpinejs` to JS excludes (belt and braces)
+- ⬜ 🤖 Fix existing console error: a LiteSpeed-optimised script reads `jQuery.fn` before jQuery loads. Not from the quote builder; it was there before v2
 
 ### Phase E: Go live (DNS cutover: staging becomes live)
 - ⬜ 👤 Approve staging
