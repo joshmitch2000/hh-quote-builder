@@ -53,11 +53,6 @@ export function initStore() {
           (a) => `${a.max > 1 ? `${a.qty}x ` : ""}${a.label} + ${this.money(a.total)}`,
         );
       },
-      get summaryLines() {
-        const p = this.selectedPackage;
-        if (!p) return [];
-        return [`${p.coverageLabel} + ${this.styleLabel}`, p.label, ...this.addonLines];
-      },
 
       /** 1100 → "1,100" (no currency sign; for the hidden fields). */
       formatNumber(n) {

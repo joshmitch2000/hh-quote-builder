@@ -1,10 +1,10 @@
 /**
- * Shows Elementor elements for the current step, and scrolls to the top of
- * the builder when the step changes.
+ * Shows Elementor elements for the current step, scrolls to the builder when
+ * the step changes, and adds a "Go back" button beside the form's Submit.
  *
  * Add the CSS class hhqb-step-packages / hhqb-step-addons / hhqb-step-details
  * (Elementor → Advanced → CSS Classes) to any widget or container that should
- * only show on those steps. The Form widget's container gets hhqb-step-details.
+ * only show on those steps. The Form widget gets hhqb-step-details.
  */
 import { isEditor } from "./env.js";
 
@@ -23,25 +23,40 @@ export function initSteps() {
         // Inline style, not [hidden]: Elementor's display:flex beats [hidden].
         el.style.display = el.classList.contains(`hhqb-step-${step}`) ? "" : "none";
       }
-      // Lifts the pre-load CSS rule in templates/quote-builder.php.
+      // Lifts the pre-load CSS rule in templates/steps.php.
       document.body.classList.add("hhqb-ready");
 
       if (lastStep !== null && step !== lastStep) {
         // Wait a frame so the new step has its height before measuring.
-        requestAnimationFrame(scrollToBuilder);
+        requestAnimationFrame(() => scrollToId(step === "packages" ? "filters" : "hhqb"));
       }
       lastStep = step;
     });
+
+    addFormBackButton();
   });
 }
 
-function scrollToBuilder() {
-  const el = document.getElementById("hhqb");
+/** Same classes as Elementor's own step buttons, so the form's button styles apply. */
+function addFormBackButton() {
+  const submit = document.querySelector(".hhqb-step-details .elementor-field-type-submit");
+  if (!submit) return;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className =
+    "elementor-button elementor-size-sm e-form__buttons__wrapper__button e-form__buttons__wrapper__button-previous";
+  btn.textContent = "Go back";
+  btn.addEventListener("click", () => Alpine.store("quote").back());
+  submit.prepend(btn);
+}
+
+function scrollToId(id) {
+  const el = document.getElementById(id);
   if (!el) return;
   const header = document.querySelector("#header_menu_section > .elementor-container");
   const offset = (header?.getBoundingClientRect().height || 80) + 50;
-  const top = Math.max(0, scrollY + el.getBoundingClientRect().top - offset);
-  if (Math.abs(scrollY - top) < 10) return;
+  const top = Math.max(0, window.scrollY + el.getBoundingClientRect().top - offset);
+  if (Math.abs(window.scrollY - top) < 10) return;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
+  window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
 }

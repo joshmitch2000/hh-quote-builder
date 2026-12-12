@@ -11,17 +11,18 @@ When reporting to me, be extremely concise and sacrifice grammar for the sake of
 | Packages, prices, features, add-ons | `package` + `add-on` posts (ACF) in WP Admin | Client |
 | Page copy, FAQ, form fields, email actions, quote-builder CSS | Elementor (page 12625). CSS = the widgets' Custom CSS | Client |
 | Data payload | `includes/data.php` → `window.HHQB_DATA` (`includes/assets.php`) | Code |
-| Markup for steps 1–2 + summary | `templates/quote-builder.php` via `[hh_quote_builder]` | Code |
+| Markup | `templates/filters.php` (`[hh_quote_builder part="filters"]`) and `templates/steps.php` (`[hh_quote_builder part="steps"]`: cards, add-ons, summary) | Code |
 | State/logic | `src/store.js` (`$store.quote`) | Code |
-| Show/hide Elementor elements per step, scroll | `src/steps.js` | Code |
+| Show/hide Elementor elements per step, scroll, form "Go back" button | `src/steps.js` | Code |
 | Copy quote into the form's hidden fields | `src/bridge.js` | Code |
 
 Flow: `packages` → `addons` (skipped if the package has none) → `details` (the Elementor form).
 
 ## Rules (don't break)
 
-- `[hh_quote_builder]` must sit in an Elementor **Shortcode** widget **outside** the Form widget. Elementor strips Alpine attributes from Form HTML fields.
-- The form's container has CSS class `hhqb-step-details`. Any Elementor element can use `hhqb-step-packages|addons|details` to show only on those steps.
+- Both `[hh_quote_builder]` parts sit in Elementor **Shortcode** widgets **outside** the Form widget. Elementor strips Alpine attributes from Form HTML fields. Page layout: note + filters widget (class `hhqb-step-packages`) in the full-width container; steps widget + Form widget (class `hhqb-step-details`) in the 875px container.
+- Any Elementor element can use `hhqb-step-packages|addons|details` to show only on those steps.
+- **Styling lives in Elementor widget Custom CSS and keeps the original class names** (`package-card`, `filter-tab`, `addon-row`, `#selection-summary`…). Don't rename classes or rewrite that CSS; add rules only for new elements.
 - The Form must keep Hidden fields with IDs `selected_coverage`, `selected_style`, `package_name`, `base_price`, `estimated_total`, `selected_addons_summary`. The emails use them. No HTML in their values: Elementor strips it.
 - Script order: `alpinejs` depends on `hh-quote-bundle` (both deferred), so the store registers before Alpine starts.
 - The Elementor editor preview has `?elementor-preview=` in its URL (`src/env.js`). There every step shows, with an example package, for styling.
