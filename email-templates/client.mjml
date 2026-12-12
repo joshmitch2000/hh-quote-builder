@@ -148,10 +148,6 @@
             <td class="table-value">[field id="preferred_musicians"]</td>
           </tr>
           <tr>
-            <td class="table-label">Wedding planning info</td>
-            <td class="table-value">[field id="wedding_planning"]</td>
-          </tr>
-          <tr>
             <td class="table-label">Message</td>
             <td class="table-value">[field id="message"]</td>
           </tr>
