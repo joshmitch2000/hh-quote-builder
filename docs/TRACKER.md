@@ -103,7 +103,11 @@
 - ⬜ 🤖 LiteSpeed: add `bundle.js` + `alpinejs` to JS excludes (belt and braces)
 - ✅ 🤖 jQuery console error: Simple Custom CSS & JS snippet 4167 "isotope-docs" drafted
 - ✅ 🤖 DB: 23,895 orphaned postmeta backed up (`u8c_zbak_orphan_postmeta`) + deleted. Dead blank install `wp_*` (19 tables) renamed `zbak_wp_*`
-- ⬜ 👤 After a few days with no issues: drop `zbak_wp_*` + `u8c_zbak_orphan_postmeta`
+- ✅ 👤 Spam posts deleted (≈30 casino posts in trash, 2023–24: likely an old hack). Home - Copy trashed
+- ✅ 🤖 Leftovers deleted: child-theme backups + `isotope-docs.min.js`, snippet 4167 + 7 orphan snippet files, `et-safe-mode` mu-plugin (Divi), Popup Maker popups/themes, trashed WPCode snippets, test blocks, malware-scan results, 53 old revisions (kept last 5 per page)
+- ⬜ 👤 Run a fresh malware scan (Hostinger) before go-live
+- ⏸ 👨‍🎤 Draft pages (Links - Copy, Browse By, 2 landing pages, Privacy Policy) + published Sample Page: waiting on client
+- ⬜ 👤 After a few days with no issues: drop `zbak_wp_*` + `u8c_zbak_orphan_postmeta`, and the `.bak-2026-12-16` files (child theme `functions.php`, snippet `2370.js`)
 - ✅ 🤖 Perf: child theme no longer loads isotope (unused; the home artist filter is plain jQuery in Custom Js snippet 2370). Slick loads only on artist posts, in the footer. Snippet 2370's `slick('refresh')` guarded. Backups: `functions.php.bak-2026-12-16`, `custom-css-js/2370.js.bak-2026-12-16`
 
 ### Phase E: Go live (DNS cutover: staging becomes live)
