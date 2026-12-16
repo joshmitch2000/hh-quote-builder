@@ -2,7 +2,7 @@
 
 > Owner key: 🤖 Claude · 👤 Josh · 👨‍🎤 Brother (client)
 > Status: ⬜ todo · 🟨 in progress · ✅ done · ⛔ blocked (on a question)
-> Last updated: 2026-12-12 · v2.0.0 on staging
+> Last updated: 2026-12-13 · v2.0.0 on staging
 
 ---
 
@@ -72,7 +72,7 @@
 - ✅ 🤖 `[hh_quote_builder]` shortcode + PHP templates for steps 1–2 (Q2)
 - ✅ 🤖 Simplify store for style-only filtering (Q5, P1, P7)
 - ✅ 🤖 Replace `nav.js` with Alpine steps (Q1). Fix B2, B3
-- 🟨 🤖 E2E rewritten for the new flow. Not run yet (say the word)
+- 🟨 🤖 E2E rewritten for the new flow + original class names. Not run yet (say the word)
 
 ### Phase C: Staging content changes (via MCP; writes need your approval in Novamira)
 - ✅ 🤖 Draft the 2 full-day acoustic packages (P3)
@@ -80,30 +80,36 @@
 - ✅ 🤖 Elementor: single-step form, remove coordination + terms, add small print (P4, P5, B1)
 - ✅ 🤖 Elementor: swap filters/cards for `[hh_quote_builder]`, add-ons note → accordion, remove coordination section
 - ✅ 🤖 Restyle to prototype in widget Custom CSS (P6), using Elementor global colours
+- ✅ 🤖 Restore original class names + CSS (styling regression). Shared vars/step-button CSS moved to the 875px container (6318cf3)
 - ✅ 🤖 Update `client.mjml` / `customer.mjml` + rebuild HTML (B4)
 - ✅ 🤖 Wedding planning row removed from the client email action
-- ⬜ 👤 Fix FluentSMTP error
-- ⬜ 🤖 Test-submit → your inbox (Novamira holds emails, so release them in AI Activity). Check both emails + redirect
+- ✅ 👤 Fix FluentSMTP error
+- ✅ 👤 Test-submit: both emails arrive
+- ✅ 🤖 Emails: blank line before package name (`white-space: pre-line` + newline) + broken customer mailto (`&quot;` in shortcode). Fixed in MJML, build, and both form email actions
 
 ### Phase D: Site cleanup (staging = future live)
 - ⬜ 🤖 Remove old Auswide admins (IDs 9, 10, 11). Reassign their posts to `himandher`
-- ⬜ 🤖 Index WP MySQL For Speed: **revert keys first**, then deactivate, delete, remove its mu-plugin
+- ✅ 🤖 Index WP MySQL For Speed: keys reverted, deleted with mu-plugin + options
 - ⬜ 🤖 WPMU DEV plugins:
-  - ⬜ Remove Branda Pro (check what it white-labels first)
-  - ⬜ Smush Pro → LiteSpeed Image Optimization
+  - ✅ Branda removed (👤). Comments disabled via mu-plugin `disable-comments.php`
+  - ℹ️ Keep Smush (in use)
   - ⏸ Beehive Analytics: waiting on Q7
   - ℹ️ Keep SmartCrawl Pro for now (in use)
-- ⬜ 🤖 Check usage, then remove if unused: User Role Editor, one of the two post-order plugins, Essential Addons (lite+pro)
+- ✅ 🤖 Removed unused: User Role Editor (+ empty roles `css_js_designer`, `siteowner`), Essential Addons lite+pro
+- ⬜ 🤖 Check the two post-order plugins, keep one
 - ℹ️ Keep: ManageWP Worker (you use it), Simple Custom CSS & JS (site CSS/JS lives there)
-- ⬜ 🤖 Delete unused themes (Ipsum; keep TT5 as fallback)
+- ✅ 👤 Themes: TT5 deleted, Ipsum kept as fallback
 - ⬜ 🤖 LiteSpeed: add `bundle.js` + `alpinejs` to JS excludes (belt and braces)
-- ⬜ 🤖 Fix existing console error: a LiteSpeed-optimised script reads `jQuery.fn` before jQuery loads. Not from the quote builder; it was there before v2
+- ✅ 🤖 jQuery console error: Simple Custom CSS & JS snippet 4167 "isotope-docs" drafted
+- ✅ 🤖 DB: 23,895 orphaned postmeta backed up (`u8c_zbak_orphan_postmeta`) + deleted. Dead blank install `wp_*` (19 tables) renamed `zbak_wp_*`
+- ⬜ 👤 After a few days with no issues: drop `zbak_wp_*` + `u8c_zbak_orphan_postmeta`
+- ⬜ 🤖 Optional perf: child theme loads isotope + slick from CDNs on every page; only used by an unused artist-grid shortcode
 
 ### Phase E: Go live (DNS cutover: staging becomes live)
 - ⬜ 👤 Approve staging
 - ⬜ 🤖 Merge `v2` → `main`. Staging WP Pusher back to `release`. Point the `WP_PUSHER_WEBHOOK_URL` secret at the new site
 - ⬜ 👤 Hostinger: change domain to himandhermusic.com, point DNS
-- ⬜ 🤖 After cutover: `blog_public` → 1 (staging has search engines off!), LiteSpeed purge, check `siteurl`/`home`, SmartCrawl sitemap, FluentSMTP, Clarity/GA/Pixel domains
+- ⬜ 🤖 After cutover: regenerate Elementor CSS (a Roboto font still loads from the old domain), `blog_public` → 1 (staging has search engines off!), LiteSpeed purge, check `siteurl`/`home`, SmartCrawl sitemap, FluentSMTP, Clarity/GA/Pixel domains
 - ⬜ 🤖 Run E2E against live
 
 ### Phase F: Brother self-editing (see §5)
@@ -131,6 +137,7 @@
 | 8 | Keep CSS in Elementor widgets |
 | 9 | Keep the shared admin for now (later: personal accounts) |
 | 10 | Test emails → your inbox (fix FluentSMTP first) |
+| 11 | Zip releases: no. Brother likely GitHub collaborator + Claude Code (👤 deciding) |
 
 ---
 

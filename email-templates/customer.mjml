@@ -107,9 +107,7 @@
           </tr>
           <tr>
             <td class="table-label">Package name</td>
-            <td class="table-value">
-              <strong>[field id="package_name"]</strong>
-            </td>
+            <td class="table-value"><strong>[field id="package_name"]</strong></td>
           </tr>
           <tr>
             <td class="table-label">Base price</td>

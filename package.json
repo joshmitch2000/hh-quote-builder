@@ -5,7 +5,7 @@
   "description": "Him & Her Music wedding quote builder — WordPress plugin",
   "scripts": {
     "build": "esbuild src/index.js --bundle --minify --format=iife --target=es2019 --outfile=assets/js/bundle.js",
-    "build:emails": "mjml email-templates/client.mjml -o email-templates/client.html && mjml email-templates/customer.mjml -o email-templates/customer.html",
+    "build:emails": "mjml email-templates/client.mjml -o email-templates/client.html && mjml email-templates/customer.mjml -o email-templates/customer.html && node scripts/fix-email-shortcodes.mjs",
     "watch": "esbuild src/index.js --bundle --format=iife --target=es2019 --sourcemap --watch --outfile=assets/js/bundle.js",
     "check": "for f in src/*.js; do node --check \"$f\" || exit 1; done",
     "test": "npm run check",

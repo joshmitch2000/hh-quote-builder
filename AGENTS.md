@@ -22,11 +22,11 @@ Flow: `packages` → `addons` (skipped if the package has none) → `details` (t
 
 - Both `[hh_quote_builder]` parts sit in Elementor **Shortcode** widgets **outside** the Form widget. Elementor strips Alpine attributes from Form HTML fields. Page layout: note + filters widget (class `hhqb-step-packages`) in the full-width container; steps widget + Form widget (class `hhqb-step-details`) in the 875px container.
 - Any Elementor element can use `hhqb-step-packages|addons|details` to show only on those steps.
-- **Styling lives in Elementor widget Custom CSS and keeps the original class names** (`package-card`, `filter-tab`, `addon-row`, `#selection-summary`…). Don't rename classes or rewrite that CSS; add rules only for new elements.
+- **Styling lives in Elementor widget Custom CSS and keeps the original class names** (`package-card`, `filter-tab`, `addon-row`, `#selection-summary`…). Don't rename classes or rewrite that CSS; add rules only for new elements. Shared variables and the step-button styles sit on the 875px container's Custom CSS (used by both the steps widget and the Form).
 - The Form must keep Hidden fields with IDs `selected_coverage`, `selected_style`, `package_name`, `base_price`, `estimated_total`, `selected_addons_summary`. The emails use them. No HTML in their values: Elementor strips it.
 - Script order: `alpinejs` depends on `hh-quote-bundle` (both deferred), so the store registers before Alpine starts.
 - The Elementor editor preview has `?elementor-preview=` in its URL (`src/env.js`). There every step shows, with an example package, for styling.
-- Email templates: edit `email-templates/*.mjml`, run `npm run build:emails`, paste the compiled `.html` into the form's email actions. Never paste MJML. `customer.mjml` must keep the indicative-estimate disclaimer.
+- Email templates: edit `email-templates/*.mjml`, run `npm run build:emails`, paste the compiled `.html` into the form's email actions. Never paste MJML. `customer.mjml` must keep the indicative-estimate disclaimer. Keep `[field]` shortcodes on the same line as their `<td>`: `.table-value` uses `white-space: pre-line`, so a newline shows as a blank line.
 
 ## Commands
 
