@@ -2,7 +2,7 @@
 
 > Owner key: 🤖 Claude · 👤 Josh · 👨‍🎤 Brother (client)
 > Status: ⬜ todo · 🟨 in progress · ✅ done · ⛔ blocked (on a question)
-> Last updated: 2026-12-13 · v2.0.0 on staging
+> Last updated: 2026-12-16 · v2.0.0 on staging
 
 ---
 
@@ -72,7 +72,7 @@
 - ✅ 🤖 `[hh_quote_builder]` shortcode + PHP templates for steps 1–2 (Q2)
 - ✅ 🤖 Simplify store for style-only filtering (Q5, P1, P7)
 - ✅ 🤖 Replace `nav.js` with Alpine steps (Q1). Fix B2, B3
-- 🟨 🤖 E2E rewritten for the new flow + original class names. Not run yet (say the word)
+- ✅ 🤖 E2E rewritten for the new flow + original class names. 4/4 pass on staging (2026-12-16)
 
 ### Phase C: Staging content changes (via MCP; writes need your approval in Novamira)
 - ✅ 🤖 Draft the 2 full-day acoustic packages (P3)
@@ -88,7 +88,7 @@
 - ✅ 🤖 Emails: blank line before package name (`white-space: pre-line` + newline) + broken customer mailto (`&quot;` in shortcode). Fixed in MJML, build, and both form email actions
 
 ### Phase D: Site cleanup (staging = future live)
-- ⬜ 🤖 Remove old Auswide admins (IDs 9, 10, 11). Reassign their posts to `himandher`
+- ✅ 👤 Old Auswide admins removed, posts reassigned to `himandher`
 - ✅ 🤖 Index WP MySQL For Speed: keys reverted, deleted with mu-plugin + options
 - ⬜ 🤖 WPMU DEV plugins:
   - ✅ Branda removed (👤). Comments disabled via mu-plugin `disable-comments.php`
@@ -96,14 +96,15 @@
   - ⏸ Beehive Analytics: waiting on Q7
   - ℹ️ Keep SmartCrawl Pro for now (in use)
 - ✅ 🤖 Removed unused: User Role Editor (+ empty roles `css_js_designer`, `siteowner`), Essential Addons lite+pro
-- ⬜ 🤖 Check the two post-order plugins, keep one
+- ✅ 🤖 Post order checked: Simple Custom Post Order is used (drag order for packages + add-ons; quote builder sorts by `menu_order`). Category Order and Taxonomy Terms Order: nothing shows categories in order
+- 🟨 🤖 Remove Category Order and Taxonomy Terms Order + leftover `cpto_options` (from the old Post Types Order plugin). Waiting on Novamira approval
 - ℹ️ Keep: ManageWP Worker (you use it), Simple Custom CSS & JS (site CSS/JS lives there)
 - ✅ 👤 Themes: TT5 deleted, Ipsum kept as fallback
 - ⬜ 🤖 LiteSpeed: add `bundle.js` + `alpinejs` to JS excludes (belt and braces)
 - ✅ 🤖 jQuery console error: Simple Custom CSS & JS snippet 4167 "isotope-docs" drafted
 - ✅ 🤖 DB: 23,895 orphaned postmeta backed up (`u8c_zbak_orphan_postmeta`) + deleted. Dead blank install `wp_*` (19 tables) renamed `zbak_wp_*`
 - ⬜ 👤 After a few days with no issues: drop `zbak_wp_*` + `u8c_zbak_orphan_postmeta`
-- ⬜ 🤖 Optional perf: child theme loads isotope + slick from CDNs on every page; only used by an unused artist-grid shortcode
+- ✅ 🤖 Perf: child theme no longer loads isotope (unused; the home artist filter is plain jQuery in Custom Js snippet 2370). Slick loads only on artist posts, in the footer. Snippet 2370's `slick('refresh')` guarded. Backups: `functions.php.bak-2026-12-16`, `custom-css-js/2370.js.bak-2026-12-16`
 
 ### Phase E: Go live (DNS cutover: staging becomes live)
 - ⬜ 👤 Approve staging
