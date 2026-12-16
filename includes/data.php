@@ -1,127 +1,93 @@
 <?php
 /**
- * Shared data builder — every shortcode reads from this once,
- * so package/add-on data is computed exactly one way, one place.
+ * Quote data: reads the `package` and `add-on` posts (ACF) once per request
+ * and returns the payload the front-end store is built from.
+ *
+ * Edit packages, prices, features and add-ons in WP Admin, not here.
  */
 
 if (! defined('ABSPATH')) exit;
 
 /**
- * Decode HTML entities in a user-facing string so the JS payload is plain
- * text. ACF/post titles can arrive encoded (esc_html on save or a filter);
- * the bundle renders labels via Alpine x-text, which inserts them as
- * literal text — so any encoding upstream would show through verbatim
- * (e.g. "&#038;" instead of "&"). html_entity_decode is safe here: the
- * payload is JSON, and x-text never parses HTML.
+ * Plain-text a value for the JSON payload. ACF/post titles can arrive
+ * HTML-encoded, and Alpine's x-text prints text literally ("&#038;").
  */
 function hhqb_plain($value)
 {
   return is_string($value) ? html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8') : $value;
 }
 
-function hh_get_quote_data()
+/** "1,100" → 1100.0 (ACF price fields are Text). */
+function hhqb_price($value)
+{
+  return (float) preg_replace('/[^0-9.]/', '', (string) $value);
+}
+
+function hhqb_get_quote_data()
 {
   static $data = null;
   if ($data !== null) return $data;
 
-  // Defensive fallback if ACF is inactive or missing
-  if (! function_exists('get_field')) {
-    return [
-      'packages'          => [],
-      'coverageChoices'   => [],
-      'styleChoices'      => [],
-      'availableCoverage' => [],
-      'styleToCoverages'  => [],
-      'defaultCoverage'   => null,
-      'defaultStyle'      => null,
-    ];
-  }
+  $data = ['packages' => [], 'styles' => []];
+  if (! function_exists('get_field')) return $data;
 
-  $packages = get_posts([
+  $posts = get_posts([
     'post_type'      => 'package',
     'posts_per_page' => -1,
     'orderby'        => 'menu_order title',
     'order'          => 'ASC',
   ]);
+  if (! $posts) return $data;
 
-  $coverage_field = ! empty($packages) ? get_field_object('coverage', $packages[0]->ID) : null;
-  $style_field    = ! empty($packages) ? get_field_object('style', $packages[0]->ID) : null;
+  // Slug → label maps from the ACF select field config.
+  $coverage_labels = get_field_object('coverage', $posts[0]->ID)['choices'] ?? [];
+  $style_labels    = get_field_object('style', $posts[0]->ID)['choices'] ?? [];
 
-  $available_coverage = [];
-  $style_to_coverages = [];
-  $packages_payload   = [];
-
-  foreach ($packages as $package) {
-    $package_id = $package->ID;
-    $coverage   = get_field('coverage', $package_id);
-    $style      = get_field('style', $package_id);
+  $styles = [];
+  foreach ($posts as $post) {
+    $coverage = get_field('coverage', $post->ID);
+    $style    = get_field('style', $post->ID);
     if (! $coverage || ! $style) continue;
 
-    $available_coverage[$coverage] = true;
-    $style_to_coverages[$style][$coverage] = true;
-
-    $price_numeric = (float) preg_replace('/[^0-9.]/', '', get_field('price', $package_id));
-
     $features = [];
-    if (have_rows('features', $package_id)) {
-      while (have_rows('features', $package_id)) : the_row();
-        $feature = get_sub_field('package_feature');
-        if ($feature) $features[] = hhqb_plain($feature);
-      endwhile;
+    foreach ((array) get_field('features', $post->ID) as $row) {
+      if (! empty($row['package_feature'])) $features[] = hhqb_plain($row['package_feature']);
     }
 
-    $addons_payload = [];
-    if (have_rows('available_addons', $package_id)) {
-      while (have_rows('available_addons', $package_id)) : the_row();
-        $addon_post = get_sub_field('addon');
-        $max_qty    = get_sub_field('max_quantity');
-        if (! $addon_post instanceof WP_Post) continue;
-
-        $addons_payload[] = [
-          'id'    => $addon_post->post_name,
-          'label' => hhqb_plain(get_the_title($addon_post)),
-          'price' => (float) preg_replace('/[^0-9.]/', '', get_field('price', $addon_post->ID)),
-          'type'  => get_field('type', $addon_post->ID),
-          'unit'  => hhqb_plain(get_field('unit_label', $addon_post->ID)),
-          'max'   => $max_qty ? (int) $max_qty : null,
-        ];
-      endwhile;
+    $addons = [];
+    foreach ((array) get_field('available_addons', $post->ID) as $row) {
+      $addon = $row['addon'] ?? null;
+      if (! $addon instanceof WP_Post) continue;
+      $is_qty   = get_field('type', $addon->ID) === 'quantity';
+      $addons[] = [
+        'id'    => $addon->post_name,
+        'label' => hhqb_plain(get_the_title($addon)),
+        'price' => hhqb_price(get_field('price', $addon->ID)),
+        'unit'  => hhqb_plain((string) get_field('unit_label', $addon->ID)),
+        // Flat add-ons are max 1; quantity add-ons fall back to 4 if unset.
+        'max'   => $is_qty ? max(1, (int) ($row['max_quantity'] ?: 4)) : 1,
+      ];
     }
 
-    $packages_payload[] = [
-      'coverage'    => $coverage,
-      'style'       => $style,
-      'label'       => hhqb_plain(get_the_title($package_id)),
-      'price'       => $price_numeric,
-      'description' => hhqb_plain(get_field('short_description', $package_id)),
-      'features'    => $features,
-      'addons'      => $addons_payload,
+    // Style order = first appearance in package menu order.
+    $styles[$style] = hhqb_plain($style_labels[$style] ?? $style);
+
+    $data['packages'][] = [
+      'id'            => $post->ID,
+      'style'         => $style,
+      'coverage'      => $coverage,
+      'coverageLabel' => hhqb_plain($coverage_labels[$coverage] ?? $coverage),
+      'label'         => hhqb_plain(get_the_title($post)),
+      'price'         => hhqb_price(get_field('price', $post->ID)),
+      'description'   => hhqb_plain((string) get_field('short_description', $post->ID)),
+      'features'      => $features,
+      'addons'        => $addons,
     ];
   }
 
-  $default_coverage = array_key_first($available_coverage);
-
-  // First style valid for the default coverage. Key order here is package
-  // insertion order — the same order the JS styleList getter iterates
-  // styleToCoverages, so this matches the first enabled style tab in the UI
-  // and the store's first-valid fallback when coverage changes.
-  $default_style = null;
-  foreach (array_keys($style_to_coverages) as $style_slug) {
-    if (isset($style_to_coverages[$style_slug][$default_coverage])) {
-      $default_style = $style_slug;
-      break;
-    }
+  foreach ($styles as $slug => $label) {
+    $data['styles'][] = ['slug' => $slug, 'label' => $label];
   }
-
-  $data = [
-    'packages'          => $packages_payload,
-    'coverageChoices'   => $coverage_field['choices'] ?? [],
-    'styleChoices'      => $style_field['choices'] ?? [],
-    'availableCoverage' => array_keys($available_coverage),
-    'styleToCoverages'  => array_map('array_keys', $style_to_coverages),
-    'defaultCoverage'   => $default_coverage,
-    'defaultStyle'      => $default_style,
-  ];
 
   return $data;
 }

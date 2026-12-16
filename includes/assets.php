@@ -1,44 +1,32 @@
 <?php
 /**
- * Script registration and enqueueing.
+ * Scripts. Order matters: the bundle registers its `alpine:init` listener,
+ * so it must run before Alpine. That's enforced by making alpinejs depend on
+ * hh-quote-bundle (both deferred → run in document order).
  *
- * Ordering contract: the bundle registers its `alpine:init` listener, so it
- * MUST execute before Alpine itself. This is enforced via the dependency
- * array (alpinejs depends on hh-quote-bundle), not enqueue priority — WP
- * prints dependencies first, and deferred scripts execute in document order.
+ * The quote data ships as an inline script before the bundle, so it exists
+ * at alpine:init everywhere, Elementor editor preview included.
  */
 
 if (! defined('ABSPATH')) exit;
 
-function hhqb_should_load()
-{
-  // Elementor renders the preview iframe through wp_enqueue_scripts just
-  // like the frontend, so is_page() already covers editor + preview.
-  $should_load = is_page('wedding-music-packages');
-
-  /**
-   * Filter whether the quote builder scripts should load on this request.
-   *
-   * @param bool $should_load Default: true only on the quote page.
-   */
-  return apply_filters('hhqb_should_load', $should_load);
-}
-
 add_action('wp_enqueue_scripts', function () {
-  if (! hhqb_should_load()) return;
+  /** Filter: load the quote builder on this request? Default: the packages page only. */
+  if (! apply_filters('hhqb_should_load', is_page('wedding-music-packages'))) return;
 
-  $bundle_path = HHQB_PATH . 'assets/js/bundle.js';
-  $bundle_ver  = file_exists($bundle_path) ? (string) filemtime($bundle_path) : HHQB_VERSION;
+  $bundle = HHQB_PATH . 'assets/js/bundle.js';
 
   wp_register_script(
     'hh-quote-bundle',
     HHQB_URL . 'assets/js/bundle.js',
     [],
-    $bundle_ver,
-    [
-      'strategy'  => 'defer',
-      'in_footer' => true,
-    ]
+    file_exists($bundle) ? (string) filemtime($bundle) : HHQB_VERSION,
+    ['strategy' => 'defer', 'in_footer' => true]
+  );
+  wp_add_inline_script(
+    'hh-quote-bundle',
+    'window.HHQB_DATA = ' . wp_json_encode(hhqb_get_quote_data()) . ';',
+    'before'
   );
 
   wp_register_script(
@@ -46,12 +34,7 @@ add_action('wp_enqueue_scripts', function () {
     HHQB_URL . 'assets/vendor/alpinejs/cdn.min.js',
     ['hh-quote-bundle'],
     HHQB_ALPINE_VERSION,
-    [
-      'strategy'  => 'defer',
-      'in_footer' => true,
-    ]
+    ['strategy' => 'defer', 'in_footer' => true]
   );
-
-  // Only the alpinejs handle is enqueued; hh-quote-bundle prints first as a dependency.
   wp_enqueue_script('alpinejs');
 });

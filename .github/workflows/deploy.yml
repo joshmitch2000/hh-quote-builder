@@ -1,13 +1,14 @@
 name: Build and Release
 
+# Builds the plugin and force-pushes it to a release branch that WP Pusher installs:
+#   main → release      v2 → release-v2 (staging, until go-live)
 on:
   push:
-    branches:
-      - main
+    branches: [main, v2]
   workflow_dispatch:
 
 concurrency:
-  group: release-deploy
+  group: release-${{ github.ref_name }}
   cancel-in-progress: true
 
 jobs:
@@ -15,67 +16,38 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      RELEASE_BRANCH: ${{ github.ref_name == 'main' && 'release' || format('release-{0}', github.ref_name) }}
+      # WP Pusher Push-to-Deploy URLs (WP Admin → WP Pusher → Plugins). Job-level so `if` can read it.
+      HOOK: ${{ github.ref_name == 'main' && secrets.WP_PUSHER_WEBHOOK_URL || secrets.WP_PUSHER_WEBHOOK_URL_STAGING }}
 
     steps:
-      - name: Checkout source
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
+      - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: "npm"
+          cache: npm
 
-      - name: Install dependencies
-        run: npm ci
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - run: node scripts/sync-version.js
 
-      - name: Verify syntax
-        run: npm run check
-
-      - name: Build assets
-        run: |
-          npm run build
-          npm run build:emails
-
-      - name: Sync version to plugin header and constant
-        run: |
-          node -e "
-            const fs = require('fs');
-            const pkg = require('./package.json');
-            let content = fs.readFileSync('hh-quote-builder.php', 'utf8');
-            content = content.replace(/(\*\s*Version:\s*)([^\r\n]+)/, '\$1' + pkg.version);
-            content = content.replace(/(define\(\s*['\"]HHQB_VERSION['\"]\s*,\s*[^;]+;\s*)/, \"define('HHQB_VERSION', ! empty(\\\$hhqb_plugin_data['Version']) ? \\\$hhqb_plugin_data['Version'] : '\" + pkg.version + \"');\");
-            fs.writeFileSync('hh-quote-builder.php', content);
-          "
-
-      - name: Prepare production release
-        run: |
-          mkdir /tmp/plugin-release
-          cp -r hh-quote-builder.php includes assets email-templates /tmp/plugin-release/
-          cp package.json /tmp/plugin-release/
-
-      - name: Deploy to release branch
+      - name: Push release branch
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          
-          # Initialize clean orphan git tree in the release directory
+          mkdir /tmp/plugin-release
+          cp -r hh-quote-builder.php includes templates assets /tmp/plugin-release/
           cd /tmp/plugin-release
-          git init -b release
-          git remote add origin https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git
-          
+          git init -q -b "$RELEASE_BRANCH"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Release from ${{ github.sha }}"
-          git push -f origin release
+          git commit -q -m "Release from ${{ github.sha }}"
+          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git" "$RELEASE_BRANCH"
 
-      - name: Trigger WP Pusher Push-to-Deploy
-        if: env.WP_PUSHER_WEBHOOK_URL != ''
-        env:
-          WP_PUSHER_WEBHOOK_URL: ${{ secrets.WP_PUSHER_WEBHOOK_URL }}
-        run: |
-          echo "Pinging WP Pusher deployment webhook..."
-          curl -s -X POST "${WP_PUSHER_WEBHOOK_URL}"
+      - name: Trigger WP Pusher
+        if: env.HOOK != ''
+        run: curl -fsS -X POST "$HOOK"
