@@ -2,7 +2,7 @@
 
 > Owner key: 🤖 Claude · 👤 Josh · 👨‍🎤 Brother (client)
 > Status: ⬜ todo · 🟨 in progress · ✅ done · ⛔ blocked (on a question)
-> Last updated: 2026-12-16 · v2.0.0 on staging
+> Last updated: 2026-12-16 · v2.0.0 live
 
 ---
 
@@ -110,12 +110,17 @@
 - ⬜ 👤 After a few days with no issues: drop `zbak_wp_*` + `u8c_zbak_orphan_postmeta`, and the `.bak-2026-12-16` files (child theme `functions.php`, snippet `2370.js`)
 - ✅ 🤖 Perf: child theme no longer loads isotope (unused; the home artist filter is plain jQuery in Custom Js snippet 2370). Slick loads only on artist posts, in the footer. Snippet 2370's `slick('refresh')` guarded. Backups: `functions.php.bak-2026-12-16`, `custom-css-js/2370.js.bak-2026-12-16`
 
-### Phase E: Go live (DNS cutover: staging becomes live)
-- ⬜ 👤 Approve staging
-- ⬜ 🤖 Merge `v2` → `main`. Staging WP Pusher back to `release`. Point the `WP_PUSHER_WEBHOOK_URL` secret at the new site
-- ⬜ 👤 Hostinger: change domain to himandhermusic.com, point DNS
-- ⬜ 🤖 After cutover: regenerate Elementor CSS (a Roboto font still loads from the old domain), `blog_public` → 1 (staging has search engines off!), LiteSpeed purge, check `siteurl`/`home`, SmartCrawl sitemap, FluentSMTP, Clarity/GA/Pixel domains
-- ⬜ 🤖 Run E2E against live
+### Phase E: Go live (DNS cutover: staging becomes live) — 2026-12-16
+- ✅ 👤 Approve staging
+- ✅ 👤 Merge `v2` → `main` (PR #1). ⚠️ This auto-deployed v2 to the old host and broke its packages page until DNS moved. Rollback branch `release-v1` (v1.2.6) made
+- ✅ 👤 Hostinger: domain → himandhermusic.com, DNS pointed
+- ✅ 👤 `WP_PUSHER_WEBHOOK_URL` secret → new site. Elementor CSS regenerated, LiteSpeed purged
+- ✅ 🤖 E2E against live: 4/4 pass
+- ⬜ 👤 Settings → Reading: untick "Discourage search engines" (live still sends `noindex, nofollow`)
+- ⬜ 👤 WP Pusher on live: branch `release-v2` → `release`, Save, Update plugin
+- ⬜ 👤 Reconnect Novamira MCP at himandhermusic.com (the staging connector no longer answers)
+- ⬜ 🤖 Then: check `siteurl`/`home`, SmartCrawl sitemap, FluentSMTP, Clarity/GA/Pixel domains
+- ⬜ 🤖 Delete branches `v2`, `release-v2` (after the WP Pusher switch); `release-v1` after ~a week with no DNS rollback
 
 ### Phase F: Brother self-editing (see §5)
 - ⬜ 👤 Pick an option

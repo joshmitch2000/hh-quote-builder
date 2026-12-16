@@ -1,14 +1,14 @@
 name: Build and Release
 
-# Builds the plugin and force-pushes it to a release branch that WP Pusher installs:
-#   main → release      v2 → release-v2 (staging, until go-live)
+# Builds the plugin, force-pushes it to the `release` branch that WP Pusher installs,
+# then calls WP Pusher's Push-to-Deploy URL (secret WP_PUSHER_WEBHOOK_URL).
 on:
   push:
-    branches: [main, v2]
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
-  group: release-${{ github.ref_name }}
+  group: release
   cancel-in-progress: true
 
 jobs:
@@ -17,9 +17,9 @@ jobs:
     permissions:
       contents: write
     env:
-      RELEASE_BRANCH: ${{ github.ref_name == 'main' && 'release' || format('release-{0}', github.ref_name) }}
-      # WP Pusher Push-to-Deploy URLs (WP Admin → WP Pusher → Plugins). Job-level so `if` can read it.
-      HOOK: ${{ github.ref_name == 'main' && secrets.WP_PUSHER_WEBHOOK_URL || secrets.WP_PUSHER_WEBHOOK_URL_STAGING }}
+      RELEASE_BRANCH: release
+      # WP Pusher Push-to-Deploy URL (WP Admin → WP Pusher → Plugins). Job-level so `if` can read it.
+      HOOK: ${{ secrets.WP_PUSHER_WEBHOOK_URL }}
 
     steps:
       - uses: actions/checkout@v4

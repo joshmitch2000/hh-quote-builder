@@ -33,10 +33,8 @@ Flow: `packages` → `addons` (skipped if the package has none) → `details` (t
 - `npm run build`: bundle `src/` → `assets/js/bundle.js` (gitignored; CI builds it)
 - `npm run check`: syntax check `src/*.js`
 - `npm run version`: copy `package.json` version into the plugin header
-- `npx playwright test`: E2E against staging (`BASE_URL=…` for another site). **Only run when asked.**
+- `npx playwright test`: E2E against the live site, read-only (`BASE_URL=…` for another site). **Only run when asked.**
 
 ## Deploy
 
-CI (`.github/workflows/deploy.yml`) builds on push and force-pushes a release branch: `main` → `release`, `v2` → `release-v2`. WP Pusher installs that branch on the site. Bump `package.json` `version` for each release.
-
-Until go-live: work on `v2`. `main`/`release` feed the old live host and must not change. See `docs/TRACKER.md`.
+CI (`.github/workflows/deploy.yml`) builds on every push to `main`, force-pushes the `release` branch, and calls WP Pusher's Push-to-Deploy URL, so **a push to `main` goes live**. Work on a branch and merge when ready. Bump `package.json` `version` for each release.

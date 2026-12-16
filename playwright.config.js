@@ -8,5 +8,5 @@ export default defineConfig({
   testDir: "./e2e",
   timeout: 30000,
   retries: 1,
-  use: { baseURL: process.env.BASE_URL || "https://staging.himandhermusic.com" },
+  use: { baseURL: process.env.BASE_URL || "https://himandhermusic.com" },
 });
