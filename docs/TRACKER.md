@@ -97,7 +97,7 @@
   - ℹ️ Keep SmartCrawl Pro for now (in use)
 - ✅ 🤖 Removed unused: User Role Editor (+ empty roles `css_js_designer`, `siteowner`), Essential Addons lite+pro
 - ✅ 🤖 Post order checked: Simple Custom Post Order is used (drag order for packages + add-ons; quote builder sorts by `menu_order`). Category Order and Taxonomy Terms Order: nothing shows categories in order
-- 🟨 🤖 Remove Category Order and Taxonomy Terms Order + leftover `cpto_options` (from the old Post Types Order plugin). Waiting on Novamira approval
+- ✅ 🤖 Removed Category Order and Taxonomy Terms Order + leftover `cpto_options` (from the old Post Types Order plugin)
 - ℹ️ Keep: ManageWP Worker (you use it), Simple Custom CSS & JS (site CSS/JS lives there)
 - ✅ 👤 Themes: TT5 deleted, Ipsum kept as fallback
 - ⬜ 🤖 LiteSpeed: add `bundle.js` + `alpinejs` to JS excludes (belt and braces)
