@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       HH Quote Builder
  * Description:       Wedding music package quote builder for Him & Her Music. Provides the [hh_quote_builder] shortcode (Alpine.js) that feeds an Elementor form on the packages page.
- * Version:           2.0.0
+ * Version:           2.0.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Him & Her Music

@@ -27,8 +27,11 @@ export function initSteps() {
       document.body.classList.add("hhqb-ready");
 
       if (lastStep !== null && step !== lastStep) {
-        // Wait a frame so the new step has its height before measuring.
-        requestAnimationFrame(() => scrollToId(step === "packages" ? "filters" : "hhqb"));
+        // Alpine's x-show inside the builder updates after this effect, so wait
+        // for that and a frame before measuring, or the page shrinks mid-scroll.
+        Alpine.nextTick(() =>
+          requestAnimationFrame(() => scrollToId(step === "packages" ? "filters" : "hhqb"))
+        );
       }
       lastStep = step;
     });
@@ -50,13 +53,24 @@ function addFormBackButton() {
   submit.prepend(btn);
 }
 
+// A finger on the screen means the visitor is scrolling: don't take over.
+let touching = false;
+addEventListener("touchstart", () => (touching = true), { passive: true });
+for (const type of ["touchend", "touchcancel"]) {
+  addEventListener(type, () => (touching = false), { passive: true });
+}
+
 function scrollToId(id) {
+  if (touching) return;
   const el = document.getElementById(id);
   if (!el) return;
   const header = document.querySelector("#header_menu_section > .elementor-container");
   const offset = (header?.getBoundingClientRect().height || 80) + 50;
   const top = Math.max(0, window.scrollY + el.getBoundingClientRect().top - offset);
   if (Math.abs(window.scrollY - top) < 10) return;
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
+  // Touch screens jump: iOS Safari blocks finger scrolling until a smooth
+  // scroll finishes. "instant" also overrides the theme's scroll-behavior: smooth.
+  const jump =
+    matchMedia("(pointer: coarse)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top, behavior: jump ? "instant" : "smooth" });
 }
